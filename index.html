@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Booster IPTV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2f7a;--pri:#2563eb;--bg:#f3f6fc;--card:#fff;--txt:#0f2a5c;--mut:#6b7a99;--line:#e3e9f5;--red:#ef4444;--sw:256px}
+body.dark{--bg:#0b1220;--card:#121b2e;--txt:#e6edf8;--mut:#93a1bd;--line:#22304d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans","Noto Sans Bengali",system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+
+/* Sidebar */
+#side{position:fixed;inset:0 auto 0 0;width:var(--sw);background:linear-gradient(180deg,#0c3d9e 0%,#0a2c75 65%,#091f55 100%);color:#fff;display:flex;flex-direction:column;z-index:30;transition:width .2s,transform .2s;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand .lg{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.brand .tt{line-height:1.15;flex:1;white-space:nowrap}
+.brand b{font-size:17px;font-weight:800;letter-spacing:.5px}
+.brand small{display:block;font-size:11px;opacity:.7}
+#collapse{background:rgba(255,255,255,.1);color:#fff;width:30px;height:30px;border-radius:8px;flex:none}
+nav{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nv{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:transparent;color:rgba(255,255,255,.8);font-weight:600;font-size:14px;text-align:left;width:100%;white-space:nowrap}
+.nv:hover{background:rgba(255,255,255,.1)}
+.nv.on{background:#fff;color:#0a2f7a;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.nv .ico{width:20px;text-align:center;flex:none}
+.nv.red{color:#ff7b86}
+nav .nv{background:#fff;color:#0a2f7a;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+nav .nv:hover{background:#eef4ff}
+nav .nv.on{background:#fff;box-shadow:0 0 0 3px #7dd3fc,0 4px 14px rgba(0,0,0,.15)}
+.bottom{padding:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:4px}
+body.col{--sw:72px}
+body.col .nv span.lb,body.col .brand .tt{display:none}
+body.col .brand{justify-content:center;flex-wrap:wrap}
+body.col #collapse{transform:rotate(180deg)}
+
+/* Main */
+#wrap{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column;transition:margin .2s}
+.top{height:54px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:10}
+.top h1{font-size:17px;font-weight:700}
+.top .r{display:flex;gap:8px;align-items:center}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--pri);padding:7px 13px;border-radius:10px;font-weight:600;font-size:13px}
+body.dark .chip{color:#9db8ff}
+#burger{display:none;background:none;color:var(--txt);font-size:22px;margin-right:10px}
+main{flex:1;padding:20px}
+.view{display:none}.view.on{display:block}
+.btn{background:var(--pri);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px}
+.btn.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:var(--red)}
+footer{background:#0a2563;color:#cfe0ff;font-size:12px;padding:12px 20px;text-align:right}
+
+/* Home */
+.home{min-height:calc(100vh - 54px - 40px - 44px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.home h2{font-size:44px;font-weight:800;letter-spacing:.5px;color:#0a2f7a}
+body.dark .home h2{color:#fff}
+.home .sub{color:#3b82f6;letter-spacing:5px;font-weight:700;font-size:14px;margin-bottom:14px}
+.home .btn{background:var(--card);color:var(--txt);border:1px solid var(--line);box-shadow:0 6px 20px rgba(37,99,235,.1);padding:16px 22px;font-size:15px}
+
+/* IPTV */
+.iptv{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px rgba(15,42,92,.05)}
+.pl{background:#000;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/9}
+video{width:100%;height:100%;background:#000}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9aa7c7;pointer-events:none}
+.now{display:flex;align-items:center;gap:10px;padding:14px 4px;font-weight:700}
+.live{background:var(--red);color:#fff;font-size:11px;padding:3px 9px;border-radius:99px}
+.lst{padding:12px;max-height:calc(100vh - 120px);overflow:auto}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt)}
+.rows{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ch{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.ch:hover{background:var(--bg)}
+.ch.on{background:rgba(37,99,235,.1);border-color:var(--pri)}
+.ic{width:40px;height:40px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--pri);overflow:hidden;flex:none}
+.ic img{width:100%;height:100%;object-fit:contain}
+.nm{font-weight:600;font-size:14px;word-break:break-word}
+.empty{color:var(--mut);text-align:center;padding:30px 10px;font-size:14px}
+
+/* Admin */
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tbl{padding:6px 14px}
+.tr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tr:last-child{border:0}
+.tr .u{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:460px}
+.tr .grow{flex:1;min-width:0}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(5,15,40,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.show{display:flex}
+.box{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.box h3{margin-bottom:6px}
+.box label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.row{display:flex;gap:8px;margin-top:16px}
+.msg{font-size:13px;margin-top:10px;min-height:18px;color:var(--red)}
+#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+
+.ad{padding:14px}.inl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.inl input{flex:1;min-width:220px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs .btn{flex:1;padding:8px}.tabs .btn:not(.on){background:var(--bg);color:var(--txt)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bar .btn{padding:7px 10px;font-size:12px}
+.rw{display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid var(--line)}
+.rw input[type=checkbox]{width:18px;height:18px;flex:none;padding:0}
+.rw .grow{flex:1;min-width:0}.rw small{display:block;color:var(--mut);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{padding:6px 10px;border-radius:8px;background:var(--bg);color:var(--txt);border:1px solid var(--line)}.mini.red{color:var(--red)}
+.ad label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.ad .chk{display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px}.ad .chk input{width:18px;height:18px;padding:0}
+.sg{display:grid;gap:14px;max-width:560px}
+.pw{position:relative}.pw input{padding-right:46px}.pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;color:var(--mut);padding:6px 9px;font-size:17px;line-height:1}
+@media(max-width:1000px){.iptv{grid-template-columns:1fr}.lst{max-height:none}}
+@media(max-width:800px){
+  #side{transform:translateX(-100%);width:256px!important}
+  body.open #side{transform:none}body.open #scrim{display:block}
+  #wrap{margin-left:0!important}#burger{display:block}#collapse{display:none}
+  body.col .nv span.lb,body.col .brand .tt{display:inline-block}
+  .home h2{font-size:32px}main{padding:14px}
+}
+</style>
+</head>
+<body>
+<div id="scrim"></div>
+
+<aside id="side">
+  <div class="brand">
+    <div class="lg">
+      <svg width="30" height="30" viewBox="0 0 64 64"><circle cx="14" cy="22" r="7" fill="#ffd66b" stroke="#1b1f6b" stroke-width="3"/><circle cx="50" cy="22" r="7" fill="#ffd66b" stroke="#1b1f6b" stroke-width="3"/><circle cx="32" cy="16" r="9" fill="#7dd3fc" stroke="#1b1f6b" stroke-width="3"/><path d="M14 52c0-9 8-15 18-15s18 6 18 15z" fill="#7dd3fc" stroke="#1b1f6b" stroke-width="3" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="tt"><b>IT BOOSTER</b><small>v2026.10.19-B</small></div>
+    <button id="collapse" title="Collapse">«</button>
+  </div>
+  <nav>
+    <button class="nv on" data-view="iptv"><span class="ico">📺</span><span class="lb" data-i="iptv">Live TV</span></button>
+  </nav>
+  <div class="bottom">
+    <button class="nv" id="setNav" data-view="settings" style="display:none"><span class="ico">⚙️</span><span class="lb" data-i="settings">Settings</span></button>
+    <button class="nv" id="adminNav"><span class="ico">🛡️</span><span class="lb" data-i="admin">Admin panel</span></button>
+    <button class="nv red" id="logoutNav" style="display:none"><span class="ico">⎋</span><span class="lb"><span data-i="logout">Log out</span> · ADMIN</span></button>
+  </div>
+</aside>
+
+<div id="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center"><button id="burger">☰</button><h1 id="title">Live TV</h1></div>
+    <div class="r"><button class="chip" id="langBtn">BN</button><button class="chip" id="themeBtn">☾ Night</button></div>
+  </div>
+
+  <main>
+
+    <!-- IPTV -->
+    <section class="view on" id="v-iptv">
+      <div class="iptv">
+        <div>
+          <div class="pl"><video id="video" controls playsinline autoplay></video><div class="ov" id="ov" data-i="select">Select a channel</div></div>
+          <div class="now"><span class="live">LIVE</span><span id="nowName">—</span></div>
+        </div>
+        <div class="card lst">
+          <input id="search" data-ip="search" placeholder="Search channels...">
+          <div class="rows" id="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section class="view" id="v-admin">
+      <div class="card ad">
+        <b data-i="plTitle">Master playlist link</b>
+        <div class="inl">
+          <input id="plUrl" placeholder="https://username.github.io/repo/playlist.m3u">
+          <button class="btn" id="loadBtn" data-i="loadB">Load</button>
+          <button class="btn ghost" id="upBtn" data-i="upBtn">📁 Upload file / ZIP</button><input type="file" id="upFile" accept=".m3u,.m3u8,.txt,.zip" multiple hidden>
+          <button class="btn ghost" id="impBtn" data-i="pasteBtn">Paste M3U text</button>
+          <button class="btn ghost" id="addBtn" data-i="add">+ Add channel</button>
+        </div>
+        <div class="msg" id="aInfo"></div>
+      </div>
+      <div class="iptv" style="margin-top:14px">
+        <div>
+          <div class="pl"><video id="a-video" controls playsinline autoplay></video><div class="ov" id="a-ov" data-i="select">Select a channel</div></div>
+          <div class="now"><span class="live">PREVIEW</span><span id="aNow">—</span></div>
+        </div>
+        <div class="card lst">
+          <div class="tabs">
+            <button class="btn on" id="tabLib"><span data-i="tabLib">Library</span> (<span id="nLib">0</span>)</button>
+            <button class="btn" id="tabPub"><span data-i="tabPub">Published</span> (<span id="nPub">0</span>)</button>
+          </div>
+          <input id="aSearch" data-ip="search" placeholder="Search channels...">
+          <div class="bar" id="libBar">
+            <button class="btn ghost" id="selAll" data-i="selAll">Select all</button>
+            <button class="btn ghost" id="clrSel" data-i="clr">Clear</button>
+            <button class="btn danger" id="delSel" data-i="delSel">Delete selected</button>
+            <button class="btn" id="pushBtn">Push to users</button>
+          </div>
+          <div id="tbl"></div>
+        </div>
+      </div>
+    </section>
+    <!-- Settings -->
+    <section class="view" id="v-settings"><div class="sg">
+      <div class="card ad"><b data-i="chPass">Change password</b>
+        <label data-i="oldP">Old password</label><input type="password" id="pOld">
+        <label data-i="newP">New password</label><input type="password" id="pNew">
+        <label data-i="newP2">Confirm new password</label><input type="password" id="pNew2">
+        <div class="row"><button class="btn" id="pSave" data-i="save">Save</button></div><div class="msg" id="pMsg"></div></div>
+      <div class="card ad"><b data-i="plOpt">Playlist options</b>
+        <label class="chk"><input type="checkbox" id="oAuto"><span data-i="oAuto">Auto-reload playlist link when Admin panel opens</span></label>
+        <label class="chk"><input type="checkbox" id="oSel"><span data-i="oSel">Select all channels after loading</span></label></div>
+      <div class="card ad"><b data-i="backup">Backup &amp; cleanup</b>
+        <div class="inl"><button class="btn ghost" id="expBtn" data-i="expBtn">Download backup</button>
+        <button class="btn ghost" id="resBtn" data-i="resBtn">Restore backup</button><input type="file" id="resFile" accept=".json" hidden>
+        <button class="btn danger" id="clrLib" data-i="clrLib">Clear library</button>
+        <button class="btn danger" id="unpubAll" data-i="unpubAll">Unpublish all</button></div></div>
+    </div></section>
+  </main>
+  <footer>© IT Booster · Smart Technology</footer>
+</div>
+
+<!-- Login -->
+<div class="modal" id="mLogin"><div class="box">
+  <h3 data-i="loginT">Admin login</h3>
+  <label data-i="pass">Password</label>
+  <input type="password" id="pass" placeholder="••••••••">
+  <div class="msg" id="lMsg"></div>
+  <div class="row"><button class="btn" id="doLogin" data-i="login">Login</button><button class="btn ghost" data-close data-i="close">Close</button></div>
+</div></div>
+
+<!-- Add -->
+<div class="modal" id="mAdd"><div class="box">
+  <h3 data-i="add">+ Add channel</h3>
+  <label data-i="cname">Channel name *</label><input id="cName" placeholder="T Sports">
+  <label data-i="clink">M3U8 link *</label><input id="cUrl" placeholder="https://.../live.m3u8">
+  <label data-i="clogo">Logo link (optional)</label><input id="cLogo" placeholder="https://.../logo.png">
+  <div class="msg" id="aMsg"></div>
+  <div class="row"><button class="btn" id="doAdd" data-i="save">Save</button><button class="btn ghost" data-close data-i="close">Close</button></div>
+</div></div>
+
+<!-- Import -->
+<div class="modal" id="mImp"><div class="box">
+  <h3 data-i="import">Import M3U</h3>
+  <label data-i="paste">Paste playlist text (#EXTINF ...)</label>
+  <textarea id="m3u" rows="9"></textarea>
+  <div class="msg" id="iMsg"></div>
+  <div class="row"><button class="btn" id="doImp" data-i="import">Import M3U</button><button class="btn ghost" data-close data-i="close">Close</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* ============ CONFIG ============ */
+const CONFIG = {
+  ADMIN_PASSWORD: "itbooster@123",  // ← change this
+  API_URL: "channels.php",  //                     // ← your backend (empty = this device's localStorage only)
+  STORE_KEY: "itb_channels"
+};
+/*
+  Backend contract:
+  GET  API_URL → [{"name":"..","url":"..","logo":".."}, ...]
+  POST API_URL → body {"channels":[...]}, header X-Admin-Password  (verify on your server)
+*/
+
+const T = {
+ en:{home:"Home",iptv:"Live TV",admin:"Admin panel",logout:"Log out",watch:"Watch Live IPTV",select:"Select a channel",search:"Search channels...",
+  channels:"Channels",add:"+ Add channel",import:"Import M3U",loginT:"Admin login",pass:"Password",login:"Login",close:"Close",save:"Save",
+  cname:"Channel name *",clink:"M3U8 link *",clogo:"Logo link (optional)",paste:"Paste playlist text (#EXTINF ...)",
+  wrong:"Wrong password!",need:"Name and link are required",badurl:"Enter a valid http/https link",nolink:"No links found",
+  none:"No channels added yet",nomatch:"No channel found",load:"Loading...",fail:"⚠️ Unable to play this channel. Try again later.",
+  del:"Delete",delq:"Delete this channel?",night:"☾ Night",day:"☀ Day",plTitle:"Master playlist link (GitHub Pages / raw .m3u)",loadB:"Load",pasteBtn:"Paste M3U text",tabLib:"Library",tabPub:"Published",selAll:"Select all",clr:"Clear",delSel:"Delete selected",push:"Push to users",pushed:"Pushed! Users can now see the selected channels.",pushEmpty:"No channel selected. Remove all channels from users?",loadFail:"Could not load the playlist (check link / CORS).",loaded:"channels loaded",more:"Show more",unpub:"Remove",noSrv:"Cannot reach the server file. Open this link in a new tab; it should show [ ]:",settings:"Settings",upBtn:"📁 Upload file / ZIP",chPass:"Change password",oldP:"Old password",newP:"New password",newP2:"Confirm new password",pwShort:"New password must be at least 6 characters",pwMatch:"Passwords do not match",pwOld:"Old password is wrong",pwDone:"Password changed!",plOpt:"Playlist options",oAuto:"Auto-reload playlist link when Admin panel opens",oSel:"Select all channels after loading",backup:"Backup & cleanup",expBtn:"Download backup",resBtn:"Restore backup",clrLib:"Clear library",unpubAll:"Unpublish all"},
+ bn:{home:"হোম",iptv:"লাইভ টিভি",admin:"অ্যাডমিন প্যানেল",logout:"লগআউট",watch:"লাইভ IPTV দেখুন",select:"একটি চ্যানেল সিলেক্ট করুন",search:"চ্যানেল খুঁজুন...",
+  channels:"চ্যানেল",add:"+ চ্যানেল যোগ",import:"M3U ইমপোর্ট",loginT:"অ্যাডমিন লগিন",pass:"পাসওয়ার্ড",login:"লগিন",close:"বন্ধ",save:"সেভ করুন",
+  cname:"চ্যানেলের নাম *",clink:"M3U8 লিংক *",clogo:"লোগো লিংক (ঐচ্ছিক)",paste:"প্লেলিস্টের টেক্সট পেস্ট করুন (#EXTINF ...)",
+  wrong:"পাসওয়ার্ড ভুল!",need:"নাম ও লিংক দিন",badurl:"সঠিক http/https লিংক দিন",nolink:"কোনো লিংক পাওয়া যায়নি",
+  none:"এখনো কোনো চ্যানেল যোগ করা হয়নি",nomatch:"কোনো চ্যানেল পাওয়া যায়নি",load:"লোড হচ্ছে...",fail:"⚠️ চ্যানেলটি চালানো যাচ্ছে না। পরে আবার চেষ্টা করুন।",
+  del:"ডিলিট",delq:"চ্যানেলটি ডিলিট করবেন?",night:"☾ নাইট",day:"☀ ডে",plTitle:"মাস্টার প্লেলিস্ট লিংক (GitHub Pages / raw .m3u)",loadB:"লোড",pasteBtn:"M3U টেক্সট পেস্ট",tabLib:"লাইব্রেরি",tabPub:"পাবলিশড",selAll:"সব সিলেক্ট",clr:"ক্লিয়ার",delSel:"সিলেক্টেড ডিলিট",push:"ইউজারদের কাছে পুশ",pushed:"পুশ হয়েছে! ইউজাররা এখন সিলেক্ট করা চ্যানেলগুলো দেখতে পাবে।",pushEmpty:"কোনো চ্যানেল সিলেক্ট করা নেই। ইউজারদের সব চ্যানেল সরিয়ে ফেলবেন?",loadFail:"প্লেলিস্ট লোড হয়নি (লিংক / CORS দেখুন)।",loaded:"টি চ্যানেল লোড হয়েছে",more:"আরও দেখুন",unpub:"সরান",noSrv:"সার্ভার ফাইলে পৌঁছানো যাচ্ছে না। এই লিংকটা নতুন ট্যাবে খুলুন, [ ] দেখালে ঠিক আছে:",settings:"সেটিংস",upBtn:"📁 ফাইল / ZIP আপলোড",chPass:"পাসওয়ার্ড পরিবর্তন",oldP:"পুরনো পাসওয়ার্ড",newP:"নতুন পাসওয়ার্ড",newP2:"নতুন পাসওয়ার্ড আবার দিন",pwShort:"নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",pwMatch:"পাসওয়ার্ড দুটি মেলেনি",pwOld:"পুরনো পাসওয়ার্ড ভুল",pwDone:"পাসওয়ার্ড পরিবর্তন হয়েছে!",plOpt:"প্লেলিস্ট অপশন",oAuto:"অ্যাডমিন প্যানেল খুললে প্লেলিস্ট লিংক নিজে থেকে রিলোড",oSel:"লোড হলে সব চ্যানেল সিলেক্ট",backup:"ব্যাকআপ ও ক্লিনআপ",expBtn:"ব্যাকআপ ডাউনলোড",resBtn:"ব্যাকআপ রিস্টোর",clrLib:"লাইব্রেরি খালি করুন",unpubAll:"সব পাবলিশ বন্ধ করুন"}
+};
+const $ = id => document.getElementById(id);
+const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let lang = ls.get("itb_lang") || "en", dark = ls.get("itb_dark")==="1";
+let channels = [], current = null, hls = null, view = "iptv";
+let isAdmin = sessionStorage.getItem("itb_admin")==="1";
+let lib = {url:"",items:[],sel:{}}, tab="lib", limit=200;
+try{ const x=JSON.parse(ls.get("itb_lib")||"null"); if(x&&Array.isArray(x.items)) lib={url:x.url||"",items:x.items,sel:x.sel||{}}; }catch(e){}
+const saveLib = ()=>ls.set("itb_lib",JSON.stringify(lib));
+let opt={auto:false,sel:false}; try{ Object.assign(opt,JSON.parse(ls.get("itb_opt")||"{}")); }catch(e){}
+const t = k => T[lang][k];
+
+/* ============ i18n / theme ============ */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=t(e.dataset.ip));
+  $("langBtn").textContent = lang==="en" ? "BN" : "EN";
+  $("themeBtn").textContent = dark ? t("day") : t("night");
+  $("title").textContent = t(view==="admin"?"admin":view);
+  renderList(); renderAdmin();
+}
+function applyTheme(){ document.body.classList.toggle("dark",dark); $("themeBtn").textContent = dark ? t("day") : t("night"); }
+$("langBtn").onclick = ()=>{ lang = lang==="en"?"bn":"en"; ls.set("itb_lang",lang); applyLang(); };
+$("themeBtn").onclick = ()=>{ dark=!dark; ls.set("itb_dark",dark?"1":"0"); applyTheme(); };
+
+/* ============ navigation ============ */
+function show(v){
+  view = v;
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  document.querySelectorAll("nav .nv").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  $("adminNav").classList.toggle("on",v==="admin"); $("setNav").classList.toggle("on",v==="settings");
+  if(v==="admin"&&opt.auto&&lib.url) loadFromUrl(lib.url,true);
+  $("title").textContent = t(v==="admin"?"admin":v);
+  document.body.classList.remove("open");
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));
+$("collapse").onclick = ()=>document.body.classList.toggle("col");
+$("burger").onclick = ()=>document.body.classList.add("open");
+$("scrim").onclick = ()=>document.body.classList.remove("open");
+function updateAdminUI(){ $("logoutNav").style.display = $("setNav").style.display = isAdmin ? "" : "none"; }
+
+/* ============ data ============ */
+async function load(){
+  try{
+    if(CONFIG.API_URL){ const r = await fetch(CONFIG.API_URL,{cache:"no-store"}); channels = await r.json(); }
+    else channels = JSON.parse(ls.get(CONFIG.STORE_KEY)||"[]");
+    if(!Array.isArray(channels)) channels = [];
+    const have=new Set(lib.items.map(x=>x.url));
+    channels.forEach(c=>{ if(!have.has(c.url)){ lib.items.push({name:c.name,url:c.url,logo:c.logo||"",group:""}); lib.sel[c.url]=true; } });
+  }catch(e){ channels = []; }
+  renderList(); renderAdmin();
+}
+async function save(){
+  if(CONFIG.API_URL){
+    const r = await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Password":sessionStorage.getItem("itb_pw")||""},body:JSON.stringify({channels})});
+    if(!r.ok) throw new Error("Server error");
+  }else ls.set(CONFIG.STORE_KEY,JSON.stringify(channels));
+}
+
+/* ============ render ============ */
+function icon(c){
+  const ic = document.createElement("div"); ic.className="ic";
+  if(c.logo && /^https?:\/\//.test(c.logo)){
+    const im = document.createElement("img"); im.src=c.logo; im.alt="";
+    im.onerror = ()=>{ ic.textContent=c.name.charAt(0).toUpperCase(); };
+    ic.appendChild(im);
+  }else ic.textContent = c.name.charAt(0).toUpperCase();
+  return ic;
+}
+function renderList(){
+  const q = $("search").value.trim().toLowerCase(), box = $("list"); box.textContent="";
+  const items = channels.filter(c=>(c.name||"").toLowerCase().includes(q));
+  if(!items.length){ const d=document.createElement("div"); d.className="empty"; d.textContent=t(channels.length?"nomatch":"none"); box.appendChild(d); return; }
+  items.forEach(c=>{
+    const el = document.createElement("div"); el.className="ch"+(current&&current.url===c.url?" on":"");
+    const nm = document.createElement("div"); nm.className="nm"; nm.textContent=c.name;
+    el.append(icon(c),nm); el.onclick=()=>play(c); box.appendChild(el);
+  });
+}
+function parseM3U(txt){
+  const out=[]; let n="",lg="",g="";
+  for(const raw of txt.split(/\r?\n/)){
+    const l=raw.trim();
+    if(l.startsWith("#EXTINF")){
+      n=(l.split(",").slice(1).join(",")||"").trim();
+      const a=l.match(/tvg-logo="([^"]*)"/i), b=l.match(/group-title="([^"]*)"/i);
+      lg=a?a[1]:""; g=b?b[1]:"";
+    }else if(/^https?:\/\//i.test(l)){
+      out.push({name:n||("Channel "+(out.length+1)),url:l,logo:lg,group:g}); n=lg=g="";
+    }
+  }
+  return out;
+}
+function mergeLib(items,replace){
+  if(replace) lib.items=items;
+  else{ const have=new Set(lib.items.map(x=>x.url)); items.forEach(i=>{ if(!have.has(i.url)) lib.items.push(i); }); }
+  const urls=new Set(lib.items.map(x=>x.url));
+  Object.keys(lib.sel).forEach(u=>{ if(!urls.has(u)) delete lib.sel[u]; });
+  saveLib();
+}
+const info=(m,ok)=>{ const e=$("aInfo"); e.textContent=m; e.style.color=ok?"#16a34a":"var(--red)"; };
+const selCount=()=>Object.keys(lib.sel).filter(u=>lib.sel[u]).length;
+function renderAdmin(){
+  if(!$("plUrl").value) $("plUrl").value=lib.url||"";
+  $("nLib").textContent=lib.items.length; $("nPub").textContent=channels.length;
+  $("tabLib").classList.toggle("on",tab==="lib"); $("tabPub").classList.toggle("on",tab==="pub");
+  $("libBar").style.display = tab==="lib" ? "flex" : "none";
+  $("pushBtn").textContent = t("push")+" ("+selCount()+")";
+  const box=$("tbl"); box.textContent="";
+  const q=$("aSearch").value.trim().toLowerCase();
+  const src=(tab==="lib"?lib.items:channels).filter(c=>(c.name||"").toLowerCase().includes(q));
+  if(!src.length){ const d=document.createElement("div"); d.className="empty"; d.textContent=t("none"); box.appendChild(d); return; }
+  src.slice(0,limit).forEach(c=>{
+    const r=document.createElement("div"); r.className="rw";
+    if(tab==="lib"){
+      const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!lib.sel[c.url];
+      cb.onchange=()=>{ lib.sel[c.url]=cb.checked; saveLib(); $("pushBtn").textContent=t("push")+" ("+selCount()+")"; };
+      r.appendChild(cb);
+    }
+    const g=document.createElement("div"); g.className="grow";
+    const n=document.createElement("div"); n.className="nm"; n.textContent=c.name;
+    const sm=document.createElement("small"); sm.textContent=c.group||c.url;
+    g.append(n,sm);
+    const pb=document.createElement("button"); pb.className="mini"; pb.textContent="▶"; pb.onclick=()=>play(c,true);
+    const db=document.createElement("button"); db.className="mini red"; db.textContent="✕";
+    db.onclick=async()=>{
+      if(!confirm(t("delq"))) return;
+      if(tab==="lib"){ lib.items=lib.items.filter(x=>x.url!==c.url); delete lib.sel[c.url]; saveLib(); }
+      else{
+        const old=channels; channels=channels.filter(x=>x.url!==c.url);
+        try{ await save(); }catch(e){ channels=old; alert(e.message); }
+        renderList();
+      }
+      renderAdmin();
+    };
+    r.append(icon(c),g,pb,db); box.appendChild(r);
+  });
+  if(src.length>limit){ const m=document.createElement("button"); m.className="btn ghost"; m.style.margin="10px 0"; m.textContent=t("more"); m.onclick=()=>{ limit+=200; renderAdmin(); }; box.appendChild(m); }
+}
+
+/* ============ player ============ */
+const hl={};
+function play(c,a){
+  const k=a?"a":"u", v=$(a?"a-video":"video"), ov=$(a?"a-ov":"ov");
+  if(a) $("aNow").textContent=c.name; else{ current=c; $("nowName").textContent=c.name; }
+  ov.style.display="flex"; ov.style.whiteSpace="normal"; ov.textContent=t("load");
+  if(hl[k]){ hl[k].destroy(); hl[k]=null; }
+  const ok=()=>{ ov.style.display="none"; };
+  const fail=()=>{ ov.style.display="flex"; ov.textContent=t("fail"); };
+  if(window.Hls && Hls.isSupported()){
+    const h=hl[k]=new Hls({lowLatencyMode:true}); let tries=0;
+    h.loadSource(c.url); h.attachMedia(v);
+    h.on(Hls.Events.MANIFEST_PARSED,()=>{ v.play().catch(()=>{}); });
+    h.on(Hls.Events.FRAG_LOADED,ok);
+    h.on(Hls.Events.ERROR,(_,d)=>{
+      if(!d.fatal) return;
+      if(d.type===Hls.ErrorTypes.NETWORK_ERROR && tries++<2) h.startLoad();
+      else if(d.type===Hls.ErrorTypes.MEDIA_ERROR && tries++<2) h.recoverMediaError();
+      else{
+        h.destroy(); hl[k]=null;
+        const code=d.response&&d.response.code; let hint="";
+        if(location.protocol==="https:"&&/^http:\/\//i.test(c.url)) hint=" (HTTP stream on HTTPS page → blocked)";
+        else if(code) hint=" (HTTP "+code+")";
+        else if(d.type===Hls.ErrorTypes.NETWORK_ERROR) hint=" (CORS blocked or server unreachable)";
+        ov.style.display="flex"; ov.style.whiteSpace="pre-line"; ov.textContent=t("fail")+"\n["+d.details+"]"+hint;
+      }
+    });
+  }else if(v.canPlayType("application/vnd.apple.mpegurl")){
+    v.src=c.url; v.onloadedmetadata=()=>{ v.play().catch(()=>{}); ok(); }; v.onerror=fail;
+  }else fail();
+  if(!a) renderList();
+}
+$("search").addEventListener("input",renderList);
+
+/* ============ modals / admin ============ */
+const openM = id=>$(id).classList.add("show");
+const closeAll = ()=>document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show"));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeAll);
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m) closeAll(); }));
+
+$("adminNav").onclick = ()=>{
+  if(isAdmin){ show("admin"); return; }
+  $("pass").value=""; $("lMsg").textContent=""; openM("mLogin"); setTimeout(()=>$("pass").focus(),50);
+};
+$("doLogin").onclick = async ()=>{
+  const pw=$("pass").value; let ok=false;
+  try{
+    if(CONFIG.API_URL){ const r=await fetch(CONFIG.API_URL+"?action=login",{method:"POST",headers:{"X-Admin-Password":pw}}); ok=r.ok; }
+    else ok = pw===(ls.get("itb_pw")||CONFIG.ADMIN_PASSWORD);
+  }catch(e){ const m=$("lMsg"); m.style.whiteSpace="pre-line"; m.style.wordBreak="break-all"; m.textContent=t("noSrv")+"\n"+new URL(CONFIG.API_URL,location.href).href; return; }
+  if(ok){ isAdmin=true; sessionStorage.setItem("itb_admin","1"); sessionStorage.setItem("itb_pw",pw); closeAll(); updateAdminUI(); show("admin"); }
+  else $("lMsg").textContent=t("wrong");
+};
+$("pass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("doLogin").click(); });
+$("logoutNav").onclick = ()=>{ isAdmin=false; sessionStorage.removeItem("itb_admin"); sessionStorage.removeItem("itb_pw"); updateAdminUI(); show("iptv"); };
+
+$("addBtn").onclick = ()=>{ ["cName","cUrl","cLogo"].forEach(i=>$(i).value=""); $("aMsg").textContent=""; openM("mAdd"); };
+$("doAdd").onclick = ()=>{
+  const name=$("cName").value.trim(), url=$("cUrl").value.trim(), logo=$("cLogo").value.trim(), m=$("aMsg");
+  if(!name||!url){ m.textContent=t("need"); return; }
+  if(!/^https?:\/\/.+/i.test(url)){ m.textContent=t("badurl"); return; }
+  lib.items.unshift({name,url,logo,group:""}); lib.sel[url]=true; saveLib();
+  closeAll(); tab="lib"; renderAdmin();
+};
+$("impBtn").onclick = ()=>{ $("m3u").value=""; $("iMsg").textContent=""; openM("mImp"); };
+$("doImp").onclick = ()=>{
+  const items=parseM3U($("m3u").value);
+  if(!items.length){ $("iMsg").textContent=t("nolink"); return; }
+  mergeLib(items,false); closeAll(); tab="lib"; info(items.length+" "+t("loaded"),true); renderAdmin();
+};
+async function loadFromUrl(raw,quiet){
+  const u=raw.trim().replace(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i,"https://raw.githubusercontent.com/$1/$2/$3");
+  if(!/^https?:\/\//i.test(u)){ info(t("badurl")); return; }
+  if(!quiet) info(t("load"),true);
+  try{
+    const r=await fetch(u,{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status);
+    const items=parseM3U(await r.text()); if(!items.length) throw new Error(t("nolink"));
+    lib.url=u; $("plUrl").value=u; mergeLib(items,true); if(opt.sel) items.forEach(i=>lib.sel[i.url]=true);
+    saveLib(); tab="lib"; limit=200; info(items.length+" "+t("loaded"),true); renderAdmin();
+  }catch(e){ info(t("loadFail")+" ["+e.message+"]"); }
+}
+$("loadBtn").onclick = ()=>loadFromUrl($("plUrl").value);
+$("upBtn").onclick=()=>$("upFile").click();
+$("upFile").onchange=async e=>{
+  const items=[];
+  try{
+    for(const f of e.target.files){
+      if(/\.zip$/i.test(f.name)){
+        if(!window.JSZip) throw new Error("JSZip not loaded");
+        const z=await JSZip.loadAsync(f);
+        for(const n of Object.keys(z.files)){ if(/\.(m3u8?|txt)$/i.test(n)&&!z.files[n].dir) items.push(...parseM3U(await z.files[n].async("string"))); }
+      }else items.push(...parseM3U(await f.text()));
+    }
+  }catch(err){ info(t("loadFail")+" ["+err.message+"]"); e.target.value=""; return; }
+  e.target.value="";
+  if(!items.length){ info(t("nolink")); return; }
+  mergeLib(items,false); if(opt.sel) items.forEach(i=>lib.sel[i.url]=true);
+  saveLib(); tab="lib"; info(items.length+" "+t("loaded"),true); renderAdmin();
+};
+$("tabLib").onclick=()=>{ tab="lib"; limit=200; renderAdmin(); };
+$("tabPub").onclick=()=>{ tab="pub"; limit=200; renderAdmin(); };
+$("aSearch").addEventListener("input",()=>{ limit=200; renderAdmin(); });
+$("selAll").onclick=()=>{
+  const q=$("aSearch").value.trim().toLowerCase();
+  lib.items.forEach(c=>{ if((c.name||"").toLowerCase().includes(q)) lib.sel[c.url]=true; }); saveLib(); renderAdmin();
+};
+$("clrSel").onclick=()=>{ lib.sel={}; saveLib(); renderAdmin(); };
+$("delSel").onclick=()=>{
+  if(!selCount()||!confirm(t("delq"))) return;
+  lib.items=lib.items.filter(c=>!lib.sel[c.url]); lib.sel={}; saveLib(); renderAdmin();
+};
+$("pushBtn").onclick = async ()=>{
+  const next=lib.items.filter(c=>lib.sel[c.url]).map(c=>({name:c.name,url:c.url,logo:c.logo||""}));
+  if(!next.length && !confirm(t("pushEmpty"))) return;
+  const old=channels; channels=next;
+  try{ await save(); renderList(); info(t("pushed"),true); }
+  catch(e){ channels=old; info(e.message); }
+  renderAdmin();
+};
+
+/* ============ settings ============ */
+$("oAuto").checked=opt.auto; $("oSel").checked=opt.sel;
+$("oAuto").onchange=$("oSel").onchange=()=>{ opt.auto=$("oAuto").checked; opt.sel=$("oSel").checked; ls.set("itb_opt",JSON.stringify(opt)); };
+$("pSave").onclick=async ()=>{
+  const o=$("pOld").value, n=$("pNew").value, n2=$("pNew2").value, m=$("pMsg");
+  const msg=(x,ok)=>{ m.textContent=x; m.style.color=ok?"#16a34a":"var(--red)"; };
+  if(n.length<6){ msg(t("pwShort")); return; }
+  if(n!==n2){ msg(t("pwMatch")); return; }
+  try{
+    if(CONFIG.API_URL){
+      const r=await fetch(CONFIG.API_URL+"?action=changepw",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Password":o},body:JSON.stringify({new:n})});
+      if(!r.ok){ msg(t("pwOld")); return; }
+    }else{
+      if(o!==(ls.get("itb_pw")||CONFIG.ADMIN_PASSWORD)){ msg(t("pwOld")); return; }
+      ls.set("itb_pw",n);
+    }
+    sessionStorage.setItem("itb_pw",n); ["pOld","pNew","pNew2"].forEach(i=>$(i).value=""); msg(t("pwDone"),true);
+  }catch(e){ msg(e.message); }
+};
+$("expBtn").onclick=()=>{
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({lib,published:channels},null,1)],{type:"application/json"}));
+  a.download="itbooster-backup.json"; a.click();
+};
+$("resBtn").onclick=()=>$("resFile").click();
+$("resFile").onchange=async e=>{
+  try{ const d=JSON.parse(await e.target.files[0].text()); if(d.lib&&Array.isArray(d.lib.items)){ lib={url:d.lib.url||"",items:d.lib.items,sel:d.lib.sel||{}}; saveLib(); renderAdmin(); alert("OK"); } }
+  catch(err){ alert(err.message); }
+  e.target.value="";
+};
+$("clrLib").onclick=()=>{ if(!confirm(t("delq"))) return; lib={url:"",items:[],sel:{}}; saveLib(); $("plUrl").value=""; renderAdmin(); };
+$("unpubAll").onclick=async ()=>{
+  if(!confirm(t("pushEmpty"))) return;
+  const old=channels; channels=[];
+  try{ await save(); }catch(e){ channels=old; alert(e.message); }
+  renderList(); renderAdmin();
+};
+
+/* ============ show/hide password ============ */
+document.querySelectorAll('input[type="password"]').forEach(i=>{
+  const w=document.createElement("div"); w.className="pw"; i.parentNode.insertBefore(w,i); w.appendChild(i);
+  const b=document.createElement("button"); b.type="button"; b.className="eye"; b.textContent="👁"; b.title="Show / Hide";
+  b.onclick=()=>{ const h=i.type==="password"; i.type=h?"text":"password"; b.textContent=h?"🙈":"👁"; };
+  w.appendChild(b);
+});
+
+/* ============ init ============ */
+applyTheme(); updateAdminUI(); applyLang(); load();
+</script>
+</body>
+</html>
