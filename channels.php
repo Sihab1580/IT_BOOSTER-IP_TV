@@ -12,7 +12,7 @@ header('Access-Control-Allow-Headers: Content-Type, X-Admin-Password');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Cache-Control: no-store');
 
-$ADMIN_PASSWORD = 'itbooster@123';   // first-time default. After you change it in Settings, the new one is stored (hashed) in admin.json
+$ADMIN_PASSWORD = 'it@123';   // first-time default. After you change it in Settings, the new one is stored (hashed) in admin.json
 $FILE    = __DIR__ . '/channels.json';
 $PW_FILE = __DIR__ . '/admin.json';
 
@@ -28,9 +28,17 @@ function fail($code, $msg) { http_response_code($code); echo json_encode(['error
 
 $method = $_SERVER['REQUEST_METHOD'];
 $action = $_GET['action'] ?? '';
+$raw    = file_get_contents('php://input');
+$body   = json_decode($raw, true);
 $pw     = $_SERVER['HTTP_X_ADMIN_PASSWORD'] ?? '';
+if ($pw === '' && is_array($body)) $pw = (string)($body['pw'] ?? ($body['old'] ?? ''));
 
 if ($method === 'OPTIONS') { http_response_code(204); exit; }
+
+if ($method === 'GET' && $action === 'info') {
+    echo json_encode(['version' => 3, 'admin_json' => file_exists($PW_FILE), 'writable' => is_writable(__DIR__)]);
+    exit;
+}
 
 if ($method === 'GET') {
     echo file_exists($FILE) ? file_get_contents($FILE) : '[]';
@@ -43,7 +51,6 @@ if (!pw_ok($pw)) { usleep(500000); fail(403, 'forbidden'); }
 if ($action === 'login') { echo json_encode(['ok' => true]); exit; }
 
 if ($action === 'changepw') {
-    $body = json_decode(file_get_contents('php://input'), true);
     $new  = (string)($body['new'] ?? '');
     if (strlen($new) < 6) fail(400, 'password too short');
     $ok = file_put_contents($PW_FILE, json_encode(['hash' => password_hash($new, PASSWORD_DEFAULT)]), LOCK_EX);
@@ -51,7 +58,6 @@ if ($action === 'changepw') {
     echo json_encode(['ok' => true]); exit;
 }
 
-$body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body) || !isset($body['channels']) || !is_array($body['channels'])) fail(400, 'bad request');
 
 $clean = [];

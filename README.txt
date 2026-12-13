@@ -6,8 +6,8 @@ IT BOOSTER IPTV - সেটআপ গাইড
   channels.php  -> সার্ভারে চ্যানেল লিস্ট সেভ করার ব্যাকএন্ড
 
 ধাপ ১: পাসওয়ার্ড বদলান (দুই জায়গায় একই পাসওয়ার্ড দিন)
-  - index.html খুলে ADMIN_PASSWORD: "itbooster@123" লাইনটা খুঁজুন, নিজের পাসওয়ার্ড দিন
-  - channels.php খুলে $ADMIN_PASSWORD = 'itbooster@123'; লাইনে একই পাসওয়ার্ড দিন
+  - index.html খুলে ADMIN_PASSWORD: "it@123" লাইনটা খুঁজুন, নিজের পাসওয়ার্ড দিন
+  - channels.php খুলে $ADMIN_PASSWORD = 'it@123'; লাইনে একই পাসওয়ার্ড দিন
 
 ধাপ ২: হোস্টিংয়ে আপলোড করুন
   - cPanel > File Manager > public_html (বা সাবডোমেইন ফোল্ডার)

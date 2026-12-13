@@ -246,7 +246,7 @@ input,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bord
 <script>
 /* ============ CONFIG ============ */
 const CONFIG = {
-  ADMIN_PASSWORD: "itbooster@123",  // ← change this
+  ADMIN_PASSWORD: "it@123",  // ← change this
   API_URL: "channels.php",  //                     // ← your backend (empty = this device's localStorage only)
   STORE_KEY: "itb_channels"
 };
@@ -324,7 +324,7 @@ async function load(){
 }
 async function save(){
   if(CONFIG.API_URL){
-    const r = await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Password":sessionStorage.getItem("itb_pw")||""},body:JSON.stringify({channels})});
+    const r = await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Password":sessionStorage.getItem("itb_pw")||""},body:JSON.stringify({channels,pw:sessionStorage.getItem("itb_pw")||""})});
     if(!r.ok) throw new Error("Server error");
   }else ls.set(CONFIG.STORE_KEY,JSON.stringify(channels));
 }
@@ -457,7 +457,7 @@ $("adminNav").onclick = ()=>{
 $("doLogin").onclick = async ()=>{
   const pw=$("pass").value; let ok=false;
   try{
-    if(CONFIG.API_URL){ const r=await fetch(CONFIG.API_URL+"?action=login",{method:"POST",headers:{"X-Admin-Password":pw}}); ok=r.ok; if(!ok&&r.status!==403){ $("lMsg").textContent="Server replied HTTP "+r.status+" → upload the latest channels.php (and delete old one)"; return; } }
+    if(CONFIG.API_URL){ const r=await fetch(CONFIG.API_URL+"?action=login",{method:"POST",headers:{"X-Admin-Password":pw},body:JSON.stringify({pw})}); ok=r.ok; if(!ok&&r.status!==403){ $("lMsg").textContent="Server replied HTTP "+r.status+" → upload the latest channels.php (and delete old one)"; return; } }
     else ok = pw===(ls.get("itb_pw")||CONFIG.ADMIN_PASSWORD);
   }catch(e){ const m=$("lMsg"); m.style.whiteSpace="pre-line"; m.style.wordBreak="break-all"; m.textContent=t("noSrv")+"\n"+new URL(CONFIG.API_URL,location.href).href; return; }
   if(ok){ isAdmin=true; sessionStorage.setItem("itb_admin","1"); sessionStorage.setItem("itb_pw",pw); closeAll(); updateAdminUI(); show("admin"); }
@@ -540,7 +540,7 @@ $("pSave").onclick=async ()=>{
   if(n!==n2){ msg(t("pwMatch")); return; }
   try{
     if(CONFIG.API_URL){
-      const r=await fetch(CONFIG.API_URL+"?action=changepw",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Password":o},body:JSON.stringify({new:n})});
+      const r=await fetch(CONFIG.API_URL+"?action=changepw",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Password":o},body:JSON.stringify({new:n,old:o})});
       if(!r.ok){ msg(t("pwOld")); return; }
     }else{
       if(o!==(ls.get("itb_pw")||CONFIG.ADMIN_PASSWORD)){ msg(t("pwOld")); return; }
