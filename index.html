@@ -457,7 +457,7 @@ $("adminNav").onclick = ()=>{
 $("doLogin").onclick = async ()=>{
   const pw=$("pass").value; let ok=false;
   try{
-    if(CONFIG.API_URL){ const r=await fetch(CONFIG.API_URL+"?action=login",{method:"POST",headers:{"X-Admin-Password":pw}}); ok=r.ok; }
+    if(CONFIG.API_URL){ const r=await fetch(CONFIG.API_URL+"?action=login",{method:"POST",headers:{"X-Admin-Password":pw}}); ok=r.ok; if(!ok&&r.status!==403){ $("lMsg").textContent="Server replied HTTP "+r.status+" → upload the latest channels.php (and delete old one)"; return; } }
     else ok = pw===(ls.get("itb_pw")||CONFIG.ADMIN_PASSWORD);
   }catch(e){ const m=$("lMsg"); m.style.whiteSpace="pre-line"; m.style.wordBreak="break-all"; m.textContent=t("noSrv")+"\n"+new URL(CONFIG.API_URL,location.href).href; return; }
   if(ok){ isAdmin=true; sessionStorage.setItem("itb_admin","1"); sessionStorage.setItem("itb_pw",pw); closeAll(); updateAdminUI(); show("admin"); }
